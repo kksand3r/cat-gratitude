@@ -10,8 +10,8 @@ window.addEventListener('resize', resize);
 
 const COLORS = [
     'rgba(255,182,193,', 
-    'rgba(255,228,225,',
-    'rgba(255,240,245,',
+    'rgba(255,228,225,', 
+    'rgba(255,240,245,', 
     'rgba(255,218,185,', 
     'rgba(255,250,205,', 
 ];
@@ -67,8 +67,7 @@ let frame = 0;
 function tick() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     frame++;
-    
-    if (frame % 50 === 0) spawnHeart();
+    if (frame % 70 === 0) spawnHeart();
 
     for (let i = hearts.length - 1; i >= 0; i--) {
         const h = hearts[i];
@@ -83,6 +82,32 @@ function tick() {
 }
 tick();
 
+const firefliesContainer = document.getElementById('fireflies-container');
+const firefliesCount = 20;
+
+if (firefliesContainer) {
+    for (let i = 0; i < firefliesCount; i++) {
+        const firefly = document.createElement('div');
+        firefly.classList.add('firefly');
+        
+        const x = Math.random() * 100;
+        const y = Math.random() * 100;
+        const size = Math.random() * 3 + 2; 
+        const delay = Math.random() * 5;
+        const floatDuration = Math.random() * 10 + 10;
+
+        firefly.style.left = `${x}vw`;
+        firefly.style.top = `${y}vh`;
+        firefly.style.width = `${size}px`;
+        firefly.style.height = `${size}px`;
+        firefly.style.animationDelay = `${delay}s`;
+        firefly.style.animationDuration = `${floatDuration}s, 3s`;
+        
+        firefliesContainer.appendChild(firefly);
+    }
+}
+
+
 const btn = document.getElementById('start-btn');
 const uiLayer = document.getElementById('ui-layer');
 const catContainer = document.getElementById('cat-container');
@@ -92,11 +117,6 @@ const restartBtn = document.getElementById('restart-btn');
 
 const days = ['неділя', 'понеділок', 'вівторок', 'середа', 'четвер', 'п’ятниця', 'субота'];
 const today = days[new Date().getDay()];
-
-let isInteractive = false;
-let isSpeaking = false;
-let clickCount = 0;
-let clickTimer = null;
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -154,64 +174,15 @@ btn.addEventListener('click', async () => {
 
     for (let i = 0; i < phrases.length; i++) {
         const isLast = (i === phrases.length - 1);
-
         await showPhrase(phrases[i], 2000, isLast);
     }
 
     restartBtn.classList.add('show');
-    catImg.classList.add('cat-interactive');
-    isInteractive = true;
-});
-
-catImg.addEventListener('click', async () => {
-    if (!isInteractive || isSpeaking) return;
-
-    clickCount++;
-    clearTimeout(clickTimer);
-
-    catImg.classList.add('cat-jump');
-    setTimeout(() => catImg.classList.remove('cat-jump'), 400);
-
-    let message = "Кусь! 😼";
-
-    if (clickCount >= 4) {
-        const angryPhrases = [
-            "Та годі вже мене тикати! 😾",
-            "Залоскочеш же! Хватить! 🐾",
-            "Я сердитий котик! Ну майже... 🥷",
-            "Ти мене розізлив, де риба?! 🐟"
-        ];
-        message = angryPhrases[Math.floor(Math.random() * angryPhrases.length)];
-        clickCount = 0;
-    } else if (clickCount >= 2) {
-        const happyPhrases = [
-            "Обережно, я замурчаю до смерті! 🥰",
-            "Ти найкращий! 💖",
-            "Цьом у нісик! ✨"
-        ];
-        message = happyPhrases[Math.floor(Math.random() * happyPhrases.length)];
-    }
-
-    isSpeaking = true;
-    bubble.innerHTML = message;
-    bubble.classList.add('show-bubble');
-
-    await sleep(2000);
-    bubble.classList.remove('show-bubble');
-    isSpeaking = false;
-
-    clickTimer = setTimeout(() => {
-        clickCount = 0;
-    }, 1500);
 });
 
 restartBtn.addEventListener('click', () => {
     restartBtn.classList.remove('show');
     bubble.classList.remove('show-bubble');
-    isInteractive = false;
-    isSpeaking = false;
-    clickCount = 0;
-    catImg.classList.remove('cat-interactive');
     
     catContainer.style.transition = 'none';
     catContainer.classList.remove('pos-left');
